@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucas Matt AI Agent - Login</title>
+<style>
+  :root { --ink:#16213E; --teal:#13828A; --coral:#C73E24; --line:#E2D6C3; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:20px; color:var(--ink);
+         font-family:"Segoe UI","Avenir Next",Roboto,sans-serif;
+         background:radial-gradient(500px 300px at 85% 10%, rgba(242,169,59,.35), transparent 65%),
+                    linear-gradient(130deg,#0B2545 0%,#0F4C75 55%,#13828A 100%); }
+  main { width:100%; max-width:400px; background:#fff; border-radius:18px; padding:30px 26px 26px;
+         box-shadow:0 24px 60px rgba(11,37,69,.4); }
+  .avatar { width:58px; height:58px; border-radius:50%; display:grid; place-items:center; font-weight:800;
+            color:#2b1b00; background:linear-gradient(135deg,#F7C873,#F2A93B); margin-bottom:14px;
+            box-shadow:0 0 0 4px #FFF1D6; }
+  h1 { font-size:1.6rem; margin:0 0 4px; letter-spacing:-.02em; }
+  p.sub { margin:0 0 20px; color:#5F6B7C; }
+  label { display:block; font-weight:600; font-size:.9rem; margin:16px 0 6px; }
+  input { width:100%; padding:13px 14px; font-size:1rem; border:1.5px solid var(--line); border-radius:10px;
+          background:#FFFEFB; color:var(--ink); }
+  input:focus-visible { outline:3px solid #8FD3D6; border-color:var(--teal); }
+  button { width:100%; margin-top:24px; padding:14px; font-size:1rem; font-weight:700; cursor:pointer; border:0;
+           color:#fff; border-radius:10px; background:linear-gradient(135deg,#C73E24,#DB5A2F);
+           box-shadow:0 8px 18px rgba(199,62,36,.28); }
+  button:hover { filter:brightness(1.07); }
+  .err { margin-top:16px; padding:10px 12px; border-left:4px solid var(--coral); background:#FBE6E1; color:#7B2A1D; border-radius:6px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="avatar" aria-hidden="true">LM</div>
+  <h1>Lucas Matt AI Agent</h1>
+  <p class="sub">Log in to your account.</p>
+  <form method="post">
+    <label for="u">Username</label>
+    <input id="u" name="username" autocomplete="username" required>
+    <label for="p">Password</label>
+    <input id="p" name="password" type="password" autocomplete="current-password" required>
+    {% if err %}<div class="err" role="alert">{{ err }}</div>{% endif %}
+    <button type="submit">Log in</button>
+  </form>
+</main>
+</body>
+</html>

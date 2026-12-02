@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucas Matt AI Agent</title>
+<style>
+  :root { --bg:#FBF7F0; --card:#FFFFFF; --ink:#16213E; --mute:#5F6B7C; --line:#EADFCF;
+          --navy:#0B2545; --teal:#13828A; --coral:#C73E24; --amber:#F2A93B; --green:#14804F; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); line-height:1.5;
+         font-family:"Segoe UI","Avenir Next",Roboto,sans-serif;
+         background:var(--bg) radial-gradient(900px 420px at 100% 0%, rgba(19,130,138,.09), transparent 60%); }
+  header { position:relative; overflow:hidden; color:#fff; padding:26px 18px 0;
+           background:linear-gradient(120deg,#0B2545 0%,#0F4C75 55%,#13828A 100%); }
+  header::after { content:""; position:absolute; right:-90px; top:-90px; width:300px; height:300px; border-radius:50%;
+                  background:radial-gradient(circle, rgba(242,169,59,.38), transparent 65%); }
+  .wrap { max-width:980px; margin:0 auto; position:relative; z-index:1; }
+  .top { display:flex; align-items:center; gap:14px; }
+  .avatar { flex:none; width:52px; height:52px; border-radius:50%; display:grid; place-items:center;
+            font-weight:800; letter-spacing:.03em; color:#2b1b00;
+            background:linear-gradient(135deg,#F7C873,#F2A93B); box-shadow:0 0 0 3px rgba(255,255,255,.35); }
+  .who { flex:1; min-width:0; }
+  h1 { margin:0; font-size:1.7rem; letter-spacing:-.02em; line-height:1.15; }
+  .who p { margin:3px 0 0; color:#C6DDEA; font-size:.95rem; }
+  a.out { flex:none; color:#fff; text-decoration:none; font-size:.85rem; font-weight:600;
+          padding:7px 14px; border-radius:999px; border:1.5px solid rgba(255,255,255,.5); }
+  a.out:hover { background:rgba(255,255,255,.15); }
+  .pipe { counter-reset:step; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:22px; }
+  .pipe span { counter-increment:step; display:flex; align-items:center; justify-content:center; gap:8px;
+               padding:12px 6px 14px; font-size:.85rem; color:#B8D4E3; border-top:3px solid rgba(255,255,255,.2); }
+  .pipe span::before { content:counter(step); display:grid; place-items:center; width:22px; height:22px; flex:none;
+                       border-radius:50%; background:rgba(255,255,255,.16); font-size:.75rem; font-weight:700; }
+  .pipe span.on { color:#fff; font-weight:700; border-color:var(--amber); }
+  .pipe span.on::before { background:var(--amber); color:#2b1b00; }
+  .pipe span.done { color:#D8F5EA; border-color:#58D6A8; }
+  .pipe span.done::before { content:"\2713"; background:#58D6A8; color:#073B2A; }
+  main { max-width:980px; margin:0 auto; padding:20px 18px 40px; display:grid; gap:20px; counter-reset:sec; }
+  section { position:relative; overflow:hidden; background:var(--card); border:1px solid var(--line);
+            border-radius:14px; padding:22px 20px 20px;
+            box-shadow:0 1px 2px rgba(22,33,62,.04), 0 10px 28px rgba(22,33,62,.06); }
+  section::before { content:""; position:absolute; inset:0 0 auto 0; height:4px;
+                    background:linear-gradient(90deg,var(--teal),var(--amber)); }
+  h2 { display:flex; align-items:center; gap:10px; margin:0 0 16px; font-size:1.15rem; }
+  h2::before { counter-increment:sec; content:counter(sec); display:grid; place-items:center; flex:none;
+               width:28px; height:28px; border-radius:50%; background:var(--navy); color:#fff; font-size:.85rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+  label { display:block; font-weight:600; font-size:.88rem; margin-bottom:5px; }
+  small { display:block; color:var(--mute); font-weight:400; }
+  input, textarea { width:100%; padding:11px 12px; font:inherit; border:1.5px solid #E2D6C3; border-radius:10px;
+                    background:#FFFEFB; color:var(--ink); }
+  input:focus-visible, textarea:focus-visible, button:focus-visible { outline:3px solid #8FD3D6; border-color:var(--teal); }
+  textarea { min-height:84px; resize:vertical; }
+  .full { grid-column:1/-1; }
+  .check { display:flex; gap:10px; align-items:flex-start; background:#EAF7F1; border:1px solid #BFE6D4;
+           padding:12px; border-radius:10px; }
+  .check input { width:auto; margin-top:4px; }
+  .btns { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  button { padding:13px 22px; font:inherit; font-weight:700; border:0; border-radius:10px; cursor:pointer; }
+  #go { background:linear-gradient(135deg,#C73E24,#DB5A2F); color:#fff; flex:1 1 200px;
+        box-shadow:0 8px 18px rgba(199,62,36,.28); }
+  #go:hover:not(:disabled) { filter:brightness(1.07); transform:translateY(-1px); }
+  #stop { background:#fff; color:var(--coral); border:1.5px solid var(--coral); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .msg { margin-top:12px; color:var(--coral); font-weight:600; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin-bottom:16px; }
+  .stat { border-radius:12px; padding:12px 14px; color:#fff; }
+  .stat b { display:block; font-size:1.9rem; line-height:1.1; }
+  .stat span { font-size:.85rem; font-weight:600; }
+  .stat:nth-child(1) { background:linear-gradient(135deg,#0F4C75,#13828A); }
+  .stat:nth-child(2) { background:linear-gradient(135deg,#2BB57F,#7BE0BB); color:#06301f; }
+  .stat:nth-child(3) { background:linear-gradient(135deg,#F2A93B,#F8CF86); color:#3a2500; }
+  .stat:nth-child(4) { background:linear-gradient(135deg,#B83A22,#DB5A2F); }
+  #stage { display:inline-block; font-weight:700; margin-bottom:12px; padding:6px 14px; border-radius:999px;
+           background:#FFF1D6; color:#7A4A00; }
+  #log { background:#0B2545; color:#BFF1DF; font:13px/1.5 ui-monospace,Consolas,monospace; padding:12px;
+         border-radius:10px; height:170px; overflow:auto; white-space:pre-wrap; }
+  .tw { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; min-width:1000px; font-size:.88rem; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid #F0E7D8; vertical-align:top; }
+  th { background:#E4F1F1; color:var(--navy); position:sticky; top:0; }
+  tbody tr:nth-child(even) { background:#FCFAF6; }
+  tbody tr:hover { background:#F1F8F8; }
+  a { color:#0F6E75; }
+  a.dl { color:var(--teal); font-weight:700; }
+  .ok { color:var(--green); font-weight:700; } .bad { color:var(--coral); font-weight:700; }
+  .mini { padding:6px 12px; font-size:.8rem; background:#fff; color:var(--teal); border:1.5px solid var(--teal); border-radius:8px; }
+  .mini:hover { background:var(--teal); color:#fff; }
+  .acts button { display:block; margin:0 0 6px; white-space:nowrap; }
+  .dbtns { display:flex; gap:8px; flex-wrap:wrap; }
+  .testbox { margin-top:20px; padding-top:16px; border-top:1px dashed #D9CBB4; }
+  .testbox h3 { margin:0 0 10px; font-size:1rem; }
+  .testbox .row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+  .testbox .row > div { flex:1 1 260px; }
+  #tbtn { background:#fff; color:var(--teal); border:1.5px solid var(--teal); }
+  #tbtn:hover:not(:disabled) { background:var(--teal); color:#fff; }
+  #tmsg { margin-top:10px; font-weight:600; }
+  dialog { max-width:640px; width:92%; border:1px solid var(--line); border-radius:14px; padding:22px;
+           background:var(--card); color:var(--ink); box-shadow:0 24px 60px rgba(11,37,69,.35); }
+  dialog::backdrop { background:rgba(11,37,69,.6); }
+  dialog h3 { margin:0 0 4px; }
+  dialog .meta { color:var(--mute); font-size:.9rem; margin:0 0 12px; }
+  dialog pre { white-space:pre-wrap; font:inherit; background:#FBF7F0; border:1px solid var(--line);
+               border-radius:10px; padding:12px; margin:0 0 14px; }
+  @media (max-width:560px) { h1 { font-size:1.35rem; } .pipe span { font-size:.78rem; } }
+  @media (prefers-reduced-motion:no-preference) { button { transition:background .15s, transform .15s, filter .15s; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="avatar" aria-hidden="true">LM</div>
+      <div class="who"><h1>Lucas Matt AI Agent</h1>
+        <p>Find leads, get WhatsApp numbers, and get ready-to-copy emails.</p></div>
+      <a class="out" href="/logout">Logout</a>
+    </div>
+    <div class="pipe" id="pipe">
+      <span data-s="0">Find leads</span><span data-s="1">Verify contacts</span><span data-s="2">Write emails</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Which businesses do you want leads for?</h2>
+    <div class="grid">
+      <div><label for="bt">Business type<small>for example: dentist, gym, real estate</small></label>
+        <input id="bt" list="types" placeholder="real estate">
+        <datalist id="types">{% for t in types %}<option value="{{ t }}">{% endfor %}</datalist></div>
+      <div><label for="loc">City or area<small>for example: Austin, Texas, USA</small></label>
+        <input id="loc" placeholder="Austin, Texas, USA"></div>
+      <div><label for="leads">How many new leads?<small>0 = do not search, only write emails for saved leads</small></label>
+        <input id="leads" type="number" min="0" max="200" value="20"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Email message settings</h2>
+    <div class="grid">
+      <div><label for="emails">How many emails to write?<small>Emails are only written, never sent. You copy and send them yourself.</small></label>
+        <input id="emails" type="number" min="0" max="200" value="20"></div>
+      <div><label for="sn">Your name (email signature)</label>
+        <input id="sn" value="Lucas Matt" placeholder="Your name"></div>
+      <div class="full"><label for="offer">What are you offering?<small>2-3 sentences is enough. Do not make false claims.</small></label>
+        <textarea id="offer" placeholder="We help real estate agents get more buyer and seller leads in their area. You only pay for the leads you like."></textarea></div>
+    </div>
+    <div class="btns">
+      <button id="go">Start job</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+    <div class="msg" id="msg" role="alert"></div>
+  </section>
+
+  <section>
+    <h2>Live status</h2>
+    <div class="stats">
+      <div class="stat"><b id="c-checked">0</b><span>Businesses checked</span></div>
+      <div class="stat"><b id="c-good">0</b><span>Good leads found</span></div>
+      <div class="stat"><b id="c-written">0</b><span>Emails written</span></div>
+      <div class="stat"><b id="c-whatsapp">0</b><span>WhatsApp numbers</span></div>
+    </div>
+    <div id="stage">Ready</div>
+    <div id="log" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>Saved leads</h2>
+    <p id="totals" style="margin-top:0;font-weight:600"></p>
+    <p style="margin-top:0"><a class="dl" href="/download.xlsx">Download Excel (with email messages)</a> &nbsp;|&nbsp; <a class="dl" href="/download.csv">Download CSV</a></p>
+    <div class="tw"><table>
+      <thead><tr><th>Business</th><th>Email</th><th>Phone</th><th>WhatsApp</th><th>Address</th>
+        <th>Website / Social</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="8">No leads yet. Start a job above.</td></tr></tbody>
+    </table></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <h3 id="d-subject"></h3>
+  <p class="meta" id="d-to"></p>
+  <pre id="d-body"></pre>
+  <div class="dbtns">
+    <button id="d-cemail" type="button" class="mini">Copy email address</button>
+    <button id="d-csub" type="button" class="mini">Copy subject</button>
+    <button id="d-cbody" type="button" class="mini">Copy message</button>
+    <button id="d-close" type="button" class="mini">Close</button>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const link = u => u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 28))}</a>` : "";
+const wa = l => /^\d{8,15}$/.test(l.whatsapp || "")
+  ? `<a href="https://wa.me/${l.whatsapp}" target="_blank" rel="noopener noreferrer">Open +${l.whatsapp}</a><small>${esc(l.wa_source)}</small>` : "";
+const cls = s => /verified|written|contacted/.test(s) ? "ok" : (/invalid|no contact/.test(s) ? "bad" : "");
+
+async function copyText(t, btn) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) {
+    const a = document.createElement("textarea"); a.value = t;
+    (document.querySelector("dialog[open]") || document.body).appendChild(a);
+    a.select(); try { document.execCommand("copy"); } catch (_) {} a.remove();
+  }
+  if (btn) { const o = btn.textContent; btn.textContent = "Copied"; setTimeout(() => btn.textContent = o, 1200); }
+}
+
+let LEADS = [], CUR = null;
+function showEmail(l) {
+  CUR = l;
+  $("d-subject").textContent = l.subject;
+  $("d-to").textContent = "To: " + l.email;
+  $("d-body").textContent = l.body;
+  $("dlg").showModal();
+}
+$("d-close").onclick = () => $("dlg").close();
+$("d-cemail").onclick = e => copyText(CUR.email, e.target);
+$("d-csub").onclick = e => copyText(CUR.subject, e.target);
+$("d-cbody").onclick = e => copyText(CUR.body, e.target);
+
+$("rows").onclick = async e => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const l = LEADS[b.dataset.i];
+  if (b.dataset.act === "view") showEmail(l);
+  else if (b.dataset.act === "copyemail") copyText(l.email, b);
+  else if (b.dataset.act === "done") {
+    await fetch("/api/contact", {method:"POST", headers:{"Content-Type":"application/json"},
+                                 body: JSON.stringify({id: l.id, done: !l.sent_at})});
+    poll();
+  }
+};
+
+$("go").onclick = async () => {
+  $("msg").textContent = "";
+  const body = {
+    business_type: $("bt").value, location: $("loc").value, leads: $("leads").value,
+    emails: $("emails").value, sender_name: $("sn").value, offer: $("offer").value
+  };
+  const r = await fetch("/api/start", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) $("msg").textContent = d.error || "Something went wrong.";
+  poll();
+};
+$("stop").onclick = () => fetch("/api/stop", {method:"POST"});
+
+function pipe(stage, running) {
+  let i = -1;
+  if (/^Finding leads/.test(stage)) i = 0;
+  else if (/verifying/.test(stage)) i = 1;
+  else if (/^Writing email/.test(stage)) i = 2;
+  document.querySelectorAll("#pipe span").forEach((el, n) => {
+    el.className = !running && stage === "Finished" ? "done" : (n === i ? "on" : (n < i ? "done" : ""));
+  });
+}
+
+async function poll() {
+  const r = await fetch("/api/status");
+  if (r.status === 401) { location = "/login"; return; }
+  const s = await r.json();
+  for (const k in s.counts) $("c-" + k).textContent = s.counts[k];
+  $("stage").textContent = s.stage;
+  const log = $("log"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+  log.textContent = s.log.join("\n");
+  if (atEnd) log.scrollTop = log.scrollHeight;
+  $("go").disabled = s.running; $("stop").disabled = !s.running;
+  pipe(s.stage, s.running);
+  LEADS = s.leads;
+  const t = s.totals || {};
+  $("totals").textContent = `Saved: ${t.saved || 0}  |  WhatsApp numbers: ${t.whatsapp || 0}  |  Emails written: ${t.written || 0}  |  Contacted: ${t.contacted || 0}`;
+  $("rows").innerHTML = s.leads.length ? s.leads.map((l, i) => `<tr>
+    <td>${esc(l.name)}${l.owner ? `<small>${esc(l.owner)}</small>` : ""}</td>
+    <td>${esc(l.email)}</td><td>${esc(l.phone)}</td><td>${wa(l)}</td>
+    <td>${esc(l.address)}</td>
+    <td>${[l.website, l.facebook, l.instagram, l.linkedin].map(link).filter(Boolean).join("<br>")}</td>
+    <td class="${cls(l.status)}">${esc(l.status)}<br><small>${esc(l.note)}</small></td>
+    <td class="acts">${l.body ? `<button class="mini" data-act="view" data-i="${i}">View message</button>` : ""}${l.email ? `<button class="mini" data-act="copyemail" data-i="${i}">Copy email</button>` : ""}<button class="mini" data-act="done" data-i="${i}">${l.sent_at ? "Undo done" : "Mark done"}</button></td>
+  </tr>`).join("") : '<tr><td colspan="8">No leads yet. Start a job above.</td></tr>';
+}
+poll(); setInterval(poll, 3000);
+</script>
+</body>
+</html>
